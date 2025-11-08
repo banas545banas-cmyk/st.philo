@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ⲧⲙⲛⲧϣⲉⲙϣⲉ ⲛⲓⲥⲟⲫⲓⲁ ⲫⲓⲗⲟⲡⲁⲧⲏⲣ — خدمة شباب جامعة فيلوباتير</title>
+<style>
+  :root{
+    --bg1:#07103a; --bg2:#0f1724; --card: rgba(255,255,255,0.04);
+    --accent:#7c5cff; --accent2:#00e0b8; --muted:#a7b3d1;
+    --ok:#12d37b; --danger:#ff4d67;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: "Cairo", Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#e8eefc;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  header{
+    padding:22px 16px; text-align:center; background: linear-gradient(90deg,var(--bg2), #071133);
+    box-shadow: 0 8px 30px rgba(2,6,23,.6);
+  }
+  .title-ctp{ font-size:22px; color: #ffd86b; font-weight:800; letter-spacing:.6px; }
+  .title-ar{ margin-top:6px; color: #dbe7ff; font-size:14px }
+
+  .wrap{ max-width:1000px; margin:26px auto; padding:18px; gap:18px; display:grid; grid-template-columns: 360px 1fr; align-items:start; }
+
+  /* card */
+  .card{ background:var(--card); padding:14px; border-radius:14px; box-shadow: 0 10px 30px rgba(2,6,23,.6); border:1px solid rgba(255,255,255,.03); }
+  .center{ text-align:center; }
+
+  /* login */
+  .login .field, .controls .field, .field{ margin:10px 0; display:flex; flex-direction:column; gap:8px; }
+  select, input[type="password"], input[type="text"], button {
+    padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.03); color:var(--e8eefc);
+    font-size:14px;
+  }
+  button.primary{ background: linear-gradient(135deg,var(--accent),var(--accent2)); color:#041018; font-weight:700; border:0; cursor:pointer; }
+  button.ghost{ background:transparent; border:1px solid rgba(255,255,255,.08); color:var(--e8eefc); cursor:pointer; }
+  .muted{ color:var(--muted); font-size:13px }
+
+  /* students area */
+  .topbar{ display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:12px; }
+  .controls{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .controls input[type="text"]{ width:240px; }
+  table{ width:100%; border-collapse:collapse; margin-top:12px; background:transparent; }
+  th,td{ padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.04); text-align:center; font-size:14px; }
+  th{ background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); color:#fff; font-weight:700; }
+  .btn-sm{ padding:6px 10px; border-radius:10px; border:0; cursor:pointer; font-weight:700; }
+  .btn-ok{ background:linear-gradient(135deg,#9ef3c6,#12d37b); color:#04251a; }
+  .btn-abs{ background:linear-gradient(135deg,#ffd3d3,#ff7f90); color:#2b0404; }
+  .btn-bonus{ background:linear-gradient(135deg,#ffd86b,#ffb020); color:#231400; }
+  .btn-danger{ background:linear-gradient(135deg,#ff7b8a,#ff4d67); color:#fff; }
+  
+  .small{ font-size:12px; color:var(--muted); }
+
+  .attendance-cell { cursor: pointer; }
+  .attendance-cell:hover { background: rgba(255,255,255,.08); }
+
+  /* popup */
+  .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--bg2);
+      border: 1px solid var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      width: 90%;
+      max-width: 400px;
+  }
+  .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 999;
+  }
+  .popup-close {
+      float: left;
+      font-size: 24px;
+      color: var(--muted);
+      cursor: pointer;
+  }
+  .popup-list {
+      list-style-type: none;
+      padding: 0;
+      max-height: 200px;
+      overflow-y: auto;
+  }
+  .popup-list li {
+      background: var(--card);
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-ctp">ⲧⲙⲛⲧϣⲉⲙϣⲉ ⲛⲓⲥⲟⲫⲓⲁ ⲫⲓⲗⲟⲡⲁⲧⲏⲣ</div>
+  <div class="title-ar">خدمة شباب جامعة فيلوباتير</div>
+</header>
+
+<main class="wrap">
+
+  <div class="card" id="leftCard">
+    <div id="loginView">
+      <h3 class="center">تسجيل دخول الخادم</h3>
+      <div class="field">
+        <label class="small">اختر اسم الخادم</label>
+        <select id="servantSelect"></select>
+      </div>
+      <div class="field">
+        <label class="small">كلمة السر</label>
+        <input id="servantPassword" type="password" placeholder="كلمة السر">
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="primary" onclick="doLogin()">دخول</button>
+        <button class="ghost" onclick="showManageServants()">إدارة الخدام</button>
+      </div>
+      <p id="loginMsg" class="muted" style="margin-top:10px"></p>
+    </div>
+
+    <div id="servantPanel" style="display:none">
+      <h3 class="center">أنت مُسجّل كـ <span id="meName"></span></h3>
+      <div style="display:flex;gap:8px;flex-direction:column;margin-top:10px">
+        <button class="ghost" onclick="doLogout()">تسجيل خروج</button>
+        <button class="ghost" onclick="exportCSV()">✳︎ تصدير CSV</button>
+      </div>
+      <p class="small" style="margin-top:12px">البيانات محفوظة على هذا المتصفح (LocalStorage). كل خادم له قائمة طلبته الخاصة.</p>
+    </div>
+
+    <div id="manageServants" style="display:none;margin-top:12px">
+      <h4 class="center">إدارة الخدام (محلي)</h4>
+      <div style="display:flex; gap:8px; flex-direction:column;">
+        <input id="newServantName" placeholder="اسم الخادم (مصرى/لاتينى)" />
+        <input id="newServantPass" placeholder="كلمة السر" />
+        <div style="display:flex;gap:8px">
+          <button class="primary" onclick="addServant()">إضافة</button>
+          <button class="ghost" onclick="hideManageServants()">إلغاء</button>
+        </div>
+        <div id="servantList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="attendanceArea" style="display:none">
+      <div class="topbar">
+        <div>
+          <h3 style="margin:0">لوحة الحضور</h3>
+          <div class="small" id="currentServantInfo"></div>
+        </div>
+        <div class="controls">
+          <input id="studentNameInput" type="text" placeholder="اسم الطالب">
+          <input id="studentAddressInput" type="text" placeholder="العنوان">
+          <input id="studentCollegeInput" type="text" placeholder="الكلية">
+          <input id="studentLevelInput" type="text" placeholder="الفرقة">
+          <input id="studentPhoneInput" type="tel" placeholder="رقم التليفون">
+          <button class="primary" onclick="addStudent()">+ إضافة</button>
+          <button class="ghost" onclick="clearAll()">🧹 تفريغ الكل</button>
+        </div>
+      </div>
+
+      <table id="studentsTable" aria-live="polite">
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>الكلية</th>
+            <th>التليفون</th>
+            <th>الحالة (اليوم)</th>
+            <th>البونص</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTbody"></tbody>
+      </table>
+    </div>
+
+    <div id="notLogged" class="center" style="padding:30px">
+      <p class="small">سجل دخول خادم لتظهر لوحة الحضور هنا.</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* ========== بيانات مبدئية (تقدر تغيرها او تضيف خدام) ========== */
+const DEFAULT_SERVANTS = {
+  "mina": "1234",
+  "botros": "abcd",
+  "mariam": "pass2025"
+};
+
+/* ----- Helpers for localStorage ----- */
+function getServants(){
+  const raw = localStorage.getItem("svc_servants");
+  if (!raw) {
+    localStorage.setItem("svc_servants", JSON.stringify(DEFAULT_SERVANTS));
+    return Object.assign({}, DEFAULT_SERVANTS);
+  }
+  try { return JSON.parse(raw); } catch(e){ return Object.assign({}, DEFAULT_SERVANTS); }
+}
+function saveServants(obj){ localStorage.setItem("svc_servants", JSON.stringify(obj)); }
+
+function getDataFor(servant){
+  const raw = localStorage.getItem("svc_data_" + servant);
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch(e){ return []; }
+}
+function saveDataFor(servant, arr){ localStorage.setItem("svc_data_" + servant, JSON.stringify(arr)); }
+
+/* ----- UI init ----- */
+const servantSelect = document.getElementById("servantSelect");
+const loginMsg = document.getElementById("loginMsg");
+
+function populateServantSelect(){
+  const s = getServants();
+  servantSelect.innerHTML = "";
+  Object.keys(s).forEach(k=>{
+    const opt = document.createElement("option");
+    opt.value = k;
+    opt.textContent = k;
+    servantSelect.appendChild(opt);
+  });
+}
+populateServantSelect();
+
+/* show/manage servants UI */
+function showManageServants(){
+  document.getElementById("manageServants").style.display = "block";
+  document.getElementById("loginView").style.display = "none";
+  renderServantList();
+}
+function hideManageServants(){
+  document.getElementById("manageServants").style.display = "none";
+  document.getElementById("loginView").style.display = "block";
+}
+function renderServantList(){
+  const box = document.getElementById("servantList");
+  box.innerHTML = "";
+  const s = getServants();
+  Object.keys(s).forEach(k=>{
+    const div = document.createElement("div");
+    div.style.display = "flex"; div.style.gap = "8px"; div.style.alignItems = "center";
+    const name = document.createElement("div"); name.textContent = k; name.style.flex="1";
+    const btnDel = document.createElement("button"); btnDel.className="btn-sm btn-danger"; btnDel.textContent="حذف";
+    btnDel.onclick = ()=>{ if(confirm('حذف الخادم '+k+'؟') ) { let ss=getServants(); delete ss[k]; saveServants(ss); populateServantSelect(); renderServantList(); } };
+    div.appendChild(name); div.appendChild(btnDel); box.appendChild(div);
+  });
+}
+function addServant(){
+  const name = document.getElementById("newServantName").value.trim();
+  const pass = document.getElementById("newServantPass").value.trim();
+  if(!name||!pass){ alert('اكتب اسم وكلمة سر'); return; }
+  const ss = getServants();
+  if(ss[name]){ alert('الاسم موجود بالفعل'); return; }
+  ss[name]=pass; saveServants(ss);
+  document.getElementById("newServantName").value=""; document.getElementById("newServantPass").value="";
+  populateServantSelect(); renderServantList();
+}
+
+/* ----- Login / Logout ----- */
+function doLogin(){
+  loginMsg.textContent="";
+  const name = servantSelect.value;
+  const pass = document.getElementById("servantPassword").value;
+  const ss = getServants();
+  if(ss[name] && ss[name] === pass){
+    localStorage.setItem("svc_logged", name);
+    afterLogin(name);
+  } else {
+    loginMsg.textContent = "❌ اسم الخادم أو كلمة السر غير صحيحة";
+  }
+}
+
+function doLogout(){
+  localStorage.removeItem("svc_logged");
+  document.getElementById("servantPanel").style.display="none";
+  document.getElementById("attendanceArea").style.display="none";
+  document.getElementById("notLogged").style.display="block";
+  document.getElementById("loginView").style.display="block";
+  document.getElementById("meName").textContent="";
+  document.getElementById("currentServantInfo").textContent="";
+  document.getElementById("studentsTbody").innerHTML="";
+}
+
+/* ----- After login init UI/data ----- */
+function afterLogin(servant){
+  document.getElementById("loginView").style.display="none";
+  document.getElementById("manageServants").style.display="none";
+  document.getElementById("servantPanel").style.display="block";
+  document.getElementById("attendanceArea").style.display="block";
+  document.getElementById("notLogged").style.display="none";
+  document.getElementById("meName").textContent = servant;
+  document.getElementById("currentServantInfo").textContent = 'الخادم: ' + servant;
+  populateServantSelect();
+  renderTable(servant);
+}
+
+/* ----- Students functions ----- */
+function mkId(){ return 's_' + Math.random().toString(36).slice(2,9); }
+
+function addStudent(){
+  const nameEl = document.getElementById("studentNameInput");
+  const name = nameEl.value.trim();
+  const address = document.getElementById("studentAddressInput").value.trim();
+  const college = document.getElementById("studentCollegeInput").value.trim();
+  const level = document.getElementById("studentLevelInput").value.trim();
+  const phone = document.getElementById("studentPhoneInput").value.trim();
+  
+  if(!name){ alert('اكتب اسم الطالب'); return; }
+  
+  const servant = localStorage.getItem("svc_logged");
+  const arr = getDataFor(servant);
+  arr.push({ 
+    id: mkId(), 
+    name: name, 
+    address: address, 
+    college: college,
+    level: level,
+    phone: phone,
+    status: 'لم يسجل', 
+    bonus: 0,
+    attendanceHistory: []
+  });
+  saveDataFor(servant, arr);
+  
+  // Clear input fields
+  nameEl.value = "";
+  document.getElementById("studentAddressInput").value = "";
+  document.getElementById("studentCollegeInput").value = "";
+  document.getElementById("studentLevelInput").value = "";
+  document.getElementById("studentPhoneInput").value = "";
+  
+  renderTable(servant);
+}
+
+function renderTable(servant){
+  const arr = getDataFor(servant);
+  const tbody = document.getElementById("studentsTbody");
+  tbody.innerHTML = '';
+  if(arr.length===0){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="6" class="small">لا يوجد طلاب بعد — أضف طلابًا من الحقول أعلاه</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+  arr.forEach((s, i)=>{
+    const tr = document.createElement('tr');
+
+    const nameTd = document.createElement('td'); nameTd.textContent = s.name;
+    const collegeTd = document.createElement('td'); collegeTd.textContent = s.college;
+    const phoneTd = document.createElement('td'); phoneTd.textContent = s.phone;
+
+    const statusTd = document.createElement('td');
+    const lastAttendanceTime = s.attendanceHistory.length > 0 ? s.attendanceHistory[s.attendanceHistory.length - 1] : '—';
+    statusTd.innerHTML = `<div class="attendance-cell" onclick="showAttendanceHistory('${s.id}')">
+        <div class="small">${s.status}</div>
+        <div class="small" style="direction: ltr;">${lastAttendanceTime}</div>
+    </div>`;
+
+    const bonusTd = document.createElement('td');
+    bonusTd.innerHTML = `<div style="display:flex;gap:8px;justify-content:center;align-items:center;">
+      <button class="btn-sm btn-bonus" onclick="changeBonus('${s.id}',1)">+ بونص</button>
+      <div id="b_${s.id}" class="small">${s.bonus}</div>
+      <button class="btn-sm ghost" onclick="changeBonus('${s.id}',-1)">-</button>
+    </div>`;
+
+    const actionsTd = document.createElement('td');
+    actionsTd.innerHTML = `<div style="display:flex;gap:6px;justify-content:center">
+      <button class="btn-sm btn-ok" onclick="setStatus('${s.id}','حاضر')">حضر</button>
+      <button class="btn-sm btn-abs" onclick="setStatus('${s.id}','غاب')">غاب</button>
+      <button class="btn-sm" onclick="editStudent('${s.id}')">تعديل</button>
+      <button class="btn-sm btn-danger" onclick="deleteStudent('${s.id}')">حذف</button>
+    </div>`;
+
+    tr.appendChild(nameTd);
+    tr.appendChild(collegeTd);
+    tr.appendChild(phoneTd);
+    tr.appendChild(statusTd);
+    tr.appendChild(bonusTd);
+    tr.appendChild(actionsTd);
+    tbody.appendChild(tr);
+  });
+}
+
+/* popup for attendance history */
+function showAttendanceHistory(id){
+    const servant = localStorage.getItem("svc_logged");
+    const arr = getDataFor(servant);
+    const row = arr.find(x=>x.id===id);
+    if (!row || !row.attendanceHistory) {
+        alert("لا يوجد سجل حضور لهذا الطالب.");
+        return;
+    }
+
+    const popupHTML = `
+        <div class="popup-overlay" onclick="closePopup()"></div>
+        <div class="popup">
+            <span class="popup-close" onclick="closePopup()">×</span>
+            <h4 class="center">سجل حضور ${row.name}</h4>
+            <ul class="popup-list">
+                ${row.attendanceHistory.map(time => `<li>${time}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', popupHTML);
+}
+function closePopup(){
+    const overlay = document.querySelector('.popup-overlay');
+    const popup = document.querySelector('.popup');
+    if (overlay) overlay.remove();
+    if (popup) popup.remove();
+}
+
+
+/* status, bonus, edit, delete */
+function setStatus(id, status){
+  const servant = localStorage.getItem("svc_logged");
+  const arr = getDataFor(servant);
+  const row = arr.find(x=>x.id===id); if(!row) return;
+
+  if (status === 'حاضر') {
+      const now = new Date();
+      const formattedTime = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' }) + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+      row.status = 'حاضر';
+      row.attendanceHistory.push(formattedTime);
+  } else {
+      row.status = status;
+  }
+
+  saveDataFor(servant, arr);
+  renderTable(servant); // Rerender table to show the new time
+}
+
+function changeBonus(id, delta){
+  const servant = localStorage.getItem("svc_logged");
+  const arr = getDataFor(servant);
+  const row = arr.find(x=>x.id===id); if(!row) return;
+  row.bonus = Math.max(0, (row.bonus||0) + delta);
+  saveDataFor(servant, arr);
+  renderTable(servant);
+}
+
+function editStudent(id){
+  const servant = localStorage.getItem("svc_logged");
+  const arr = getDataFor(servant);
+  const row = arr.find(x=>x.id===id); if(!row) return;
+  const newName = prompt('تعديل اسم الطالب', row.name);
+  if(newName && newName.trim()){
+    row.name = newName.trim();
+    saveDataFor(servant, arr);
+    renderTable(servant);
+  }
+}
+
+function deleteStudent(id){
+  if(!confirm('حذف الطالب نهائيًا؟')) return;
+  const servant = localStorage.getItem("svc_logged");
+  let arr = getDataFor(servant);
+  arr = arr.filter(x=>x.id!==id);
+  saveDataFor(servant, arr);
+  renderTable(servant);
+}
+
+/* clear all data for this servant */
+function clearAll(){
+  if(!confirm('تفريغ كل بيانات الطلبة لهذا الخادم؟')) return;
+  const servant = localStorage.getItem("svc_logged");
+  saveDataFor(servant, []);
+  renderTable(servant);
+}
+
+/* export CSV */
+function exportCSV(){
+  const servant = localStorage.getItem("svc_logged");
+  const arr = getDataFor(servant);
+  if(!arr || arr.length===0){ alert('لا يوجد بيانات للتصدير'); return; }
+  let csv = 'الاسم,الكلية,الفرقة,العنوان,التليفون,الحالة,سجل الحضور,البونص\n';
+  arr.forEach(r=>{
+    const attendanceHistoryString = r.attendanceHistory.join(' | ');
+    csv += `"${r.name.replace(/"/g,'""')}","${r.college||''}","${r.level||''}","${r.address||''}","${r.phone||''}","${(r.status||'')}", "${attendanceHistoryString||''}", "${r.bonus||0}"\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `attendance_${servant}.csv`; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+
+/* on load: if logged in, restore UI */
+function init(){
+  populateServantSelect();
+  const who = localStorage.getItem("svc_logged");
+  if(who) afterLogin(who);
+}
+init();
+
+</script>
+</body>
+</html>
